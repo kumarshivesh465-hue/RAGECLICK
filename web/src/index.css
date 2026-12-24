@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #000000;
+  }
+}
+
+/* True full-window fluid shell — zero artificial side black bars on ultrawide monitors */
+.section-shell {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1.25rem, 3.8vw, 4.5rem);
+  padding-right: clamp(1.25rem, 3.8vw, 4.5rem);
+}
+
+.section-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.42rem 1.15rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+}
+
+.obsidian-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, #0e0e15 0%, #07070b 100%);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.obsidian-card:hover {
+  border-color: rgba(168, 85, 247, 0.48);
+  box-shadow: 0 28px 90px -24px rgba(124, 58, 237, 0.36);
+}
+
+.obsidian-card-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    560px circle at var(--mx, 50%) var(--my, 82%),
+    rgba(139, 92, 246, 0.34) 0%,
+    rgba(124, 58, 237, 0.13) 42%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.obsidian-card-glow:hover::before {
+  opacity: 1;
+}
+
+.cta-violet-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid rgba(196, 181, 253, 0.24);
+  background:
+    radial-gradient(85% 65% at 50% 105%, rgba(196, 181, 253, 0.62) 0%, rgba(124, 58, 237, 0.46) 34%, rgba(30, 17, 62, 0.85) 68%, #09090d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 30px 100px -30px rgba(124, 58, 237, 0.45);
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.iso-slab {
+  transform: perspective(1400px) rotateX(58deg) rotateZ(-36deg);
+  transform-style: preserve-3d;
+}
+
+.glass-callout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(196, 181, 253, 0.28);
+  background: linear-gradient(135deg, rgba(24, 21, 38, 0.88) 0%, rgba(10, 10, 16, 0.88) 100%);
+  padding: 0.4rem 0.9rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: rgba(244, 244, 255, 0.92);
+  backdrop-filter: blur(14px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 18s linear infinite;
+}
+
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 4.2s ease-in-out infinite;
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+runner/runs/
+runner/videos/
+*.log
+.DS_Store

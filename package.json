@@ -1,0 +1,15 @@
+{
+  "name": "rageclick",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RAGECLICK — An impatient QA robot that understands any web app, tries to break it like a frustrated human, and returns replay videos plus coding-agent fix prompts.",
+  "scripts": {
+    "dev:web": "npm --prefix web run dev",
+    "dev:demo": "npm --prefix demo-app run dev",
+    "dev:runner": "npm --prefix runner run start",
+    "build:web": "npm --prefix web run build",
+    "build:demo": "npm --prefix demo-app run build",
+    "showcase": "npm --prefix runner run showcase",
+    "install:all": "npm --prefix web install && npm --prefix demo-app install && npm --prefix runner install && npm --prefix mcp-server install"
+  }
+}

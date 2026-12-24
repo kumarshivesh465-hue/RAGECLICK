@@ -1,0 +1,368 @@
+{
+  "id": "showcase-novacart",
+  "url": "http://localhost:4174",
+  "status": "completed",
+  "createdAt": "2026-12-24T08:34:57.669Z",
+  "recon": {
+    "title": "NovaCart — Intentionally Buggy Demo Target for RAGECLICK",
+    "url": "http://localhost:4174/",
+    "headings": [
+      "Complete your annual upgrade",
+      "Created Orders"
+    ],
+    "buttons": [
+      {
+        "tag": "button",
+        "text": "Reset State",
+        "type": "button",
+        "selector": "button:has-text(\"Reset State\")"
+      },
+      {
+        "tag": "button",
+        "text": "Checkout",
+        "type": "button",
+        "selector": "button:has-text(\"Checkout\")"
+      },
+      {
+        "tag": "button",
+        "text": "Profile Editor",
+        "type": "button",
+        "selector": "button:has-text(\"Profile Editor\")"
+      },
+      {
+        "tag": "button",
+        "text": "Billing Address",
+        "type": "button",
+        "selector": "button:has-text(\"Billing Address\")"
+      },
+      {
+        "tag": "button",
+        "text": "Pay ₹999",
+        "type": "button",
+        "selector": "[data-testid=\"pay-button\"]"
+      }
+    ],
+    "inputs": [],
+    "hasLocalAuthToken": true,
+    "networkCalls": [
+      {
+        "method": "GET",
+        "url": "http://localhost:4174/api/state",
+        "type": "fetch"
+      }
+    ],
+    "capturedAt": "2026-12-24T08:34:31.052Z"
+  },
+  "plan": {
+    "mode": "heuristic",
+    "siteSummary": "NovaCart — Intentionally Buggy Demo Target for RAGECLICK — detected 5 buttons, 0 inputs, and 1 API calls.",
+    "targets": {
+      "doubleClickSelector": "[data-testid=\"pay-button\"]",
+      "doubleClickLabel": "Pay ₹999",
+      "backSubmitSelector": "[data-testid=\"pay-button\"]",
+      "networkDropSelector": "[data-testid=\"pay-button\"]",
+      "sessionExpirySelector": "[data-testid=\"pay-button\"]",
+      "fuzzSelectors": []
+    }
+  },
+  "results": [
+    {
+      "id": "doubleClick",
+      "title": "Rage Double-Click",
+      "status": "fail",
+      "severity": "critical",
+      "durationSec": 4.5,
+      "target": "Pay ₹999",
+      "actual": "Sent 3 duplicate mutation requests — user could be charged 3×!",
+      "expected": "Clicking Pay/Submit 3× rapidly sends at most 1 mutation request and disables the button.",
+      "evidenceSummary": "3× POST /api/orders returned 200 OK",
+      "failureTimestamps": [
+        3.99
+      ],
+      "events": [
+        {
+          "t": 2.13,
+          "label": "Located target action: \"Pay ₹999\"",
+          "status": "info",
+          "detail": "[data-testid=\"pay-button\"]"
+        },
+        {
+          "t": 2.18,
+          "label": "Firing 3 rapid clicks within 120ms",
+          "status": "warn",
+          "detail": ""
+        },
+        {
+          "t": 3.99,
+          "label": "DUPLICATE MUTATION DETECTED (3×)",
+          "status": "fail",
+          "detail": "3× POST /api/orders returned 200 OK"
+        }
+      ],
+      "consoleErrors": [],
+      "networkLog": [
+        {
+          "t": 0.48,
+          "method": "GET",
+          "url": "/api/state",
+          "status": 200
+        },
+        {
+          "t": 2.86,
+          "method": "POST",
+          "url": "/api/orders",
+          "status": 200
+        },
+        {
+          "t": 2.95,
+          "method": "POST",
+          "url": "/api/orders",
+          "status": 200
+        },
+        {
+          "t": 3.03,
+          "method": "POST",
+          "url": "/api/orders",
+          "status": 200
+        }
+      ],
+      "videoFile": "page@1945aae91ccea05d6b9c251518e6a314.webm",
+      "beforeImage": "doubleClick-before.png",
+      "afterImage": "doubleClick-after.png",
+      "fixPrompt": "Fix the following real bug caught by RAGECLICK (Rage Double-Click):\n\n- Observed target: `Pay ₹999`\n- What happened: Sent 3 duplicate mutation requests — user could be charged 3×!\n- Expected: Clicking Pay/Submit 3× rapidly sends at most 1 mutation request and disables the button.\n- Evidence: 3× POST /api/orders returned 200 OK\n\nPlease fix BOTH client and server:\n1. Disable the submit button immediately on first click using a ref/in-flight guard (not just async state).\n2. Generate a per-attempt `Idempotency-Key` header on the client and enforce idempotent deduplication on the backend mutation endpoint (returning the existing order if the key was already processed).\n3. Show a clear loading spinner and prevent duplicate submissions until the request settles.",
+      "videoUrl": "/showcase/novacart/page@1945aae91ccea05d6b9c251518e6a314.webm",
+      "beforeUrl": "/showcase/novacart/doubleClick-before.png",
+      "afterUrl": "/showcase/novacart/doubleClick-after.png"
+    },
+    {
+      "id": "backMidSubmit",
+      "title": "Back Mid-Submit",
+      "status": "warn",
+      "severity": "medium",
+      "durationSec": 7.49,
+      "target": "Pay ₹999",
+      "actual": "Returned to an active submit form with no pending-order lock or confirmation state.",
+      "expected": "Pressing Back mid-flight warns the user or reconciles state without stale re-submit risk.",
+      "evidenceSummary": "1 request started before navigation; submit button stayed enabled on return.",
+      "failureTimestamps": [
+        6.71
+      ],
+      "events": [
+        {
+          "t": 4.87,
+          "label": "Clicking submit and initiating in-flight request",
+          "status": "info",
+          "detail": ""
+        },
+        {
+          "t": 5.08,
+          "label": "Pressing browser Back mid-request",
+          "status": "warn",
+          "detail": ""
+        },
+        {
+          "t": 6.71,
+          "label": "Stale unlocked submit form after Back/Forward",
+          "status": "warn",
+          "detail": "1 request started before navigation; submit button stayed enabled on return."
+        }
+      ],
+      "consoleErrors": [],
+      "networkLog": [
+        {
+          "t": 0.75,
+          "method": "GET",
+          "url": "/api/state",
+          "status": 200
+        },
+        {
+          "t": 5.71,
+          "method": "GET",
+          "url": "/api/state",
+          "status": 200
+        }
+      ],
+      "videoFile": "page@ecaecb40461fd2d08a62ed95e53ee399.webm",
+      "beforeImage": "backMidSubmit-before.png",
+      "afterImage": "backMidSubmit-after.png",
+      "fixPrompt": "Fix the following real bug caught by RAGECLICK (Back Mid-Submit):\n\n- What happened: Returned to an active submit form with no pending-order lock or confirmation state.\n- Expected: Pressing Back mid-flight warns the user or reconciles state without stale re-submit risk.\n- Evidence: 1 request started before navigation; submit button stayed enabled on return.\n\nPlease fix:\n1. Attach an `AbortController` to in-flight form mutations and cancel/reconcile cleanly on route unmount.\n2. Persist pending submission status in sessionStorage or server order state so pressing Back and returning never shows a stale form allowing accidental re-submission.\n3. Warn users before leaving if a payment/mutation request is still in progress.",
+      "videoUrl": "/showcase/novacart/page@ecaecb40461fd2d08a62ed95e53ee399.webm",
+      "beforeUrl": "/showcase/novacart/backMidSubmit-before.png",
+      "afterUrl": "/showcase/novacart/backMidSubmit-after.png"
+    },
+    {
+      "id": "networkDrop",
+      "title": "Tunnel Network Drop",
+      "status": "fail",
+      "severity": "high",
+      "durationSec": 5.79,
+      "target": "Pay ₹999",
+      "actual": "UI remained stuck on \"Processing…\" spinner with no retry button after fetch failed.",
+      "expected": "Offline failure stops the spinner and shows a clear Retry banner.",
+      "evidenceSummary": "2 console error(s); stuckSpinner=true; retryUI=false",
+      "failureTimestamps": [
+        5.5
+      ],
+      "events": [
+        {
+          "t": 3.73,
+          "label": "Dropping network connection (setOffline = true)",
+          "status": "warn",
+          "detail": ""
+        },
+        {
+          "t": 3.73,
+          "label": "Clicking \"Pay ₹999\" while offline",
+          "status": "info",
+          "detail": ""
+        },
+        {
+          "t": 5.5,
+          "label": "Infinite spinner / unhandled offline crash",
+          "status": "fail",
+          "detail": "2 console error(s); stuckSpinner=true; retryUI=false"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "t": 3.77,
+          "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        },
+        {
+          "t": 3.77,
+          "text": "Unhandled order submission error: TypeError: Failed to fetch\n    at Ye (http://localhost:4174/assets/index-BGiznvWU.js:105:988)\n    at Object.Ua (http://localhost:4174/assets/index-BGiznvWU.js:37:9829)\n    at Ba (http://"
+        }
+      ],
+      "networkLog": [
+        {
+          "t": 0.83,
+          "method": "GET",
+          "url": "/api/state",
+          "status": 200
+        }
+      ],
+      "videoFile": "page@3c98bc1cec28ea4a8b65dafa06f8ec89.webm",
+      "beforeImage": "networkDrop-before.png",
+      "afterImage": "networkDrop-after.png",
+      "fixPrompt": "Fix the following real bug caught by RAGECLICK (Tunnel Network Drop):\n\n- What happened: UI remained stuck on \"Processing…\" spinner with no retry button after fetch failed.\n- Expected: Offline failure stops the spinner and shows a clear Retry banner.\n- Evidence: 2 console error(s); stuckSpinner=true; retryUI=false\n\nPlease fix:\n1. Wrap the mutation fetch in `try / catch / finally` and ALWAYS reset `loading = false` in `finally` so the UI can never freeze on an infinite spinner.\n2. Add a request timeout (e.g. 10s) and detect `navigator.onLine === false` / network fetch errors.\n3. Display a calm, actionable error banner with a safe \"Retry\" button that reuses the same idempotency key.",
+      "videoUrl": "/showcase/novacart/page@3c98bc1cec28ea4a8b65dafa06f8ec89.webm",
+      "beforeUrl": "/showcase/novacart/networkDrop-before.png",
+      "afterUrl": "/showcase/novacart/networkDrop-after.png"
+    },
+    {
+      "id": "sessionExpiry",
+      "title": "Ghost Session Expiry",
+      "status": "fail",
+      "severity": "high",
+      "durationSec": 4.37,
+      "target": "Save Billing Address",
+      "actual": "Protected endpoint returned 401 and failed silently without a re-login prompt.",
+      "expected": "401 Unauthorized prompts re-login while preserving the user draft.",
+      "evidenceSummary": "HTTP 401 observed on API call; no auth modal or sign-in CTA displayed.",
+      "failureTimestamps": [
+        3.87
+      ],
+      "events": [
+        {
+          "t": 2.83,
+          "label": "Clearing auth tokens from localStorage & cookies",
+          "status": "warn",
+          "detail": ""
+        },
+        {
+          "t": 2.84,
+          "label": "Submitting protected action \"Save Billing Address\" without session",
+          "status": "info",
+          "detail": ""
+        },
+        {
+          "t": 3.87,
+          "label": "Silent 401 failure caught",
+          "status": "fail",
+          "detail": "HTTP 401 observed on API call; no auth modal or sign-in CTA displayed."
+        }
+      ],
+      "consoleErrors": [
+        {
+          "t": 2.85,
+          "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        },
+        {
+          "t": 2.85,
+          "text": "401 Unauthorized on POST /api/billing — session missing"
+        }
+      ],
+      "networkLog": [
+        {
+          "t": 0.52,
+          "method": "GET",
+          "url": "/api/state",
+          "status": 200
+        },
+        {
+          "t": 2.85,
+          "method": "POST",
+          "url": "/api/billing",
+          "status": 401
+        }
+      ],
+      "videoFile": "page@d621822a33d2c6d8732a6c58c133b2ca.webm",
+      "beforeImage": "sessionExpiry-before.png",
+      "afterImage": "sessionExpiry-after.png",
+      "fixPrompt": "Fix the following real bug caught by RAGECLICK (Ghost Session Expiry):\n\n- What happened: Protected endpoint returned 401 and failed silently without a re-login prompt.\n- Expected: 401 Unauthorized prompts re-login while preserving the user draft.\n- Evidence: HTTP 401 observed on API call; no auth modal or sign-in CTA displayed.\n\nPlease fix:\n1. Intercept HTTP `401` responses centrally before swallowing errors.\n2. Save the user's current form draft to `sessionStorage` so nothing they typed is lost.\n3. Prompt them clearly to sign back in (modal or redirect with returnUrl) and restore their draft once authenticated.",
+      "videoUrl": "/showcase/novacart/page@d621822a33d2c6d8732a6c58c133b2ca.webm",
+      "beforeUrl": "/showcase/novacart/sessionExpiry-before.png",
+      "afterUrl": "/showcase/novacart/sessionExpiry-after.png"
+    },
+    {
+      "id": "inputFuzz",
+      "title": "Absurd Input Fuzz",
+      "status": "fail",
+      "severity": "medium",
+      "durationSec": 4.38,
+      "target": "Pay ₹999",
+      "actual": "Unvalidated 300+ char Unicode/emoji string caused horizontal page/card overflow!",
+      "expected": "Inputs truncate/validate cleanly and long Unicode/emoji strings never overflow horizontally.",
+      "evidenceSummary": "document.scrollWidth exceeded clientWidth after saving fuzzed profile.",
+      "failureTimestamps": [
+        3.99
+      ],
+      "events": [
+        {
+          "t": 3.17,
+          "label": "Injecting 261-char Unicode/emoji/RTL payload into 2 field(s)",
+          "status": "warn",
+          "detail": ""
+        },
+        {
+          "t": 3.99,
+          "label": "Layout overflow explosion caught",
+          "status": "fail",
+          "detail": "document.scrollWidth exceeded clientWidth after saving fuzzed profile."
+        }
+      ],
+      "consoleErrors": [],
+      "networkLog": [
+        {
+          "t": 0.81,
+          "method": "GET",
+          "url": "/api/state",
+          "status": 200
+        },
+        {
+          "t": 3.48,
+          "method": "POST",
+          "url": "/api/profile",
+          "status": 200
+        }
+      ],
+      "videoFile": "page@82b58dac46b6e7cc473abb9c0879b17c.webm",
+      "beforeImage": "inputFuzz-before.png",
+      "afterImage": "inputFuzz-after.png",
+      "fixPrompt": "Fix the following real bug caught by RAGECLICK (Absurd Input Fuzz):\n\n- What happened: Unvalidated 300+ char Unicode/emoji string caused horizontal page/card overflow!\n- Expected: Inputs truncate/validate cleanly and long Unicode/emoji strings never overflow horizontally.\n- Evidence: document.scrollWidth exceeded clientWidth after saving fuzzed profile.\n\nPlease fix:\n1. Enforce sensible `maxLength` limits and server-side validation on text inputs (e.g. name ≤ 80 chars, bio ≤ 280 chars).\n2. Add `overflow-wrap: anywhere`, `break-words`, `min-w-0`, and `overflow-hidden` to profile/card containers so long Unicode/emoji strings never break horizontal layout.\n3. Trim control/invisible characters while keeping valid Unicode names intact.",
+      "videoUrl": "/showcase/novacart/page@82b58dac46b6e7cc473abb9c0879b17c.webm",
+      "beforeUrl": "/showcase/novacart/inputFuzz-before.png",
+      "afterUrl": "/showcase/novacart/inputFuzz-after.png"
+    }
+  ]
+}
