@@ -4,6 +4,7 @@
 
 **An autonomous, impatient QA robot that maps web apps, tries to break them like a frustrated human, and hands back video replays plus surgical fix prompts for coding agents.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-111117?style=for-the-badge&logo=vercel&logoColor=c4b5fd)](https://web-weld-one-77.vercel.app)
 [![React](https://img.shields.io/badge/React-18-111117?style=for-the-badge&logo=react&logoColor=c4b5fd)](https://react.dev)
 [![Playwright](https://img.shields.io/badge/Playwright-1.50-111117?style=for-the-badge&logo=playwright&logoColor=c4b5fd)](https://playwright.dev)
 [![Vite](https://img.shields.io/badge/Vite-6-111117?style=for-the-badge&logo=vite&logoColor=c4b5fd)](https://vite.dev)

@@ -26,13 +26,16 @@ const ALL_ATTACKS = [
   { id: 'pwaOffline', label: 'PWA Offline', core: false }
 ];
 
+const DEMO_BASE = (import.meta.env.VITE_DEMO_URL || 'http://localhost:4174').replace(/\/+$/, '');
+const RUNNER_URL = (import.meta.env.VITE_RUNNER_URL || 'http://localhost:8787').replace(/\/+$/, '');
+
 const DEMO_TARGETS = [
   {
     id: 'good',
     name: 'VaultPay',
     grade: 'GOOD',
     desc: 'Hardened — passes all 5 attacks',
-    url: 'http://localhost:4174/good',
+    url: `${DEMO_BASE}/good`,
     style: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400',
     icon: CheckCircle2
   },
@@ -41,7 +44,7 @@ const DEMO_TARGETS = [
     name: 'SwiftBill',
     grade: 'MEDIUM',
     desc: 'Partial — needs offline & fuzz fixes',
-    url: 'http://localhost:4174/medium',
+    url: `${DEMO_BASE}/medium`,
     style: 'border-amber-500/35 bg-amber-500/10 text-amber-300 hover:border-amber-400',
     icon: Zap
   },
@@ -50,17 +53,15 @@ const DEMO_TARGETS = [
     name: 'NovaCart',
     grade: 'VERY BAD',
     desc: 'Broken — fails/warns every attack',
-    url: 'http://localhost:4174/bad',
+    url: `${DEMO_BASE}/bad`,
     style: 'border-red-500/35 bg-red-500/10 text-red-300 hover:border-red-400',
     icon: XCircle
   }
 ];
 
-const RUNNER_URL = import.meta.env.VITE_RUNNER_URL || 'http://localhost:8787';
-
 export default function AuditModal({ open, onClose, onReportReady }) {
   const [tab, setTab] = useState('runner');
-  const [url, setUrl] = useState('http://localhost:4174/bad');
+  const [url, setUrl] = useState(`${DEMO_BASE}/bad`);
   const [owned, setOwned] = useState(true);
   const [selected, setSelected] = useState(ALL_ATTACKS.map((a) => a.id));
   const [loading, setLoading] = useState(false);
@@ -90,7 +91,7 @@ export default function AuditModal({ open, onClose, onReportReady }) {
     e.preventDefault();
     setError('');
     setLoading(true);
-    setStatus('Contacting Playwright runner on localhost:8787…');
+    setStatus(`Contacting Playwright runner at ${RUNNER_URL}…`);
     try {
       const res = await fetch(`${RUNNER_URL}/api/run`, {
         method: 'POST',
@@ -126,7 +127,7 @@ export default function AuditModal({ open, onClose, onReportReady }) {
       throw new Error('Timed out waiting for Playwright runner.');
     } catch (err) {
       setError(
-        `${err.message}. Make sure the Playwright runner is running on ${RUNNER_URL} (or try the Inline Buggy Sandbox tab!).`
+        `Live Playwright runner is offline at ${RUNNER_URL}. Start it locally with Docker/Node for live Chromium runs, or explore the pre-recorded real Playwright replays and Inline Buggy Sandbox right here.`
       );
       setLoading(false);
     }
@@ -294,9 +295,33 @@ export default function AuditModal({ open, onClose, onReportReady }) {
             )}
 
             {error && (
-              <div className="flex items-start gap-2.5 rounded-2xl border border-red-500/35 bg-red-500/12 p-4 text-sm text-red-200">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
-                <span>{error}</span>
+              <div className="space-y-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm text-amber-100">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+                  <span>{error}</span>
+                </div>
+                <div className="flex flex-wrap gap-2.5 pl-7">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="rounded-xl bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-zinc-200"
+                  >
+                    Open Recorded Playwright Replays
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setTab('sandbox');
+                    }}
+                    className="rounded-xl border border-white/25 bg-black/40 px-4 py-2 text-xs font-medium text-white transition hover:bg-white/10"
+                  >
+                    Try Inline Buggy Sandbox
+                  </button>
+                </div>
               </div>
             )}
 
