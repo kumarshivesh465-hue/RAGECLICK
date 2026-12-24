@@ -138,14 +138,6 @@ export default function EcosystemDiorama({ onOpenAudit, onOpenMcp }) {
                             'radial-gradient(ellipse 84% 84% at 50% 50%, black 66%, transparent 99%)'
                         }}
                       />
-                      {/* Subtle dark corner vignette blends away the tiny Gemini corner sparkle */}
-                      <div
-                        className="pointer-events-none absolute bottom-0 right-0 h-20 w-24"
-                        style={{
-                          background:
-                            'radial-gradient(circle at 100% 100%, #000000 32%, transparent 80%)'
-                        }}
-                      />
                     </motion.div>
                   ) : (
                     <motion.div
