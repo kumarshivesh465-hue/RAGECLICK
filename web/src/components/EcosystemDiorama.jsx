@@ -45,7 +45,9 @@ const SLIDES = [
 
 export default function EcosystemDiorama({ onOpenAudit, onOpenMcp }) {
   const containerRef = useRef(null);
+  const videoRef = useRef(null);
   const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -53,10 +55,26 @@ export default function EcosystemDiorama({ onOpenAudit, onOpenMcp }) {
   });
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.01
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (inView) vid.play().catch(() => {});
+    else vid.pause();
+  }, [inView, active]);
+
+  useEffect(() => {
     const unsub = scrollYProgress.on('change', (v) => {
-      if (v < 0.34) setActive(0);
-      else if (v < 0.68) setActive(1);
-      else setActive(2);
+      const next = v < 0.34 ? 0 : v < 0.68 ? 1 : 2;
+      setActive((prev) => (prev === next ? prev : next));
     });
     return () => unsub();
   }, [scrollYProgress]);
@@ -124,18 +142,20 @@ export default function EcosystemDiorama({ onOpenAudit, onOpenMcp }) {
                       className="relative h-full w-full overflow-hidden rounded-3xl"
                     >
                       <video
+                        ref={videoRef}
                         src={slide.video}
                         autoPlay
                         loop
                         muted
                         playsInline
-                        preload="auto"
+                        preload="metadata"
                         className="h-full w-full object-contain mix-blend-screen"
+                      />
+                      <div
+                        className="pointer-events-none absolute inset-0"
                         style={{
-                          maskImage:
-                            'radial-gradient(ellipse 84% 84% at 50% 50%, black 66%, transparent 99%)',
-                          WebkitMaskImage:
-                            'radial-gradient(ellipse 84% 84% at 50% 50%, black 66%, transparent 99%)'
+                          background:
+                            'radial-gradient(ellipse 84% 84% at 50% 50%, rgba(0,0,0,0) 64%, #000000 97%)'
                         }}
                       />
                     </motion.div>

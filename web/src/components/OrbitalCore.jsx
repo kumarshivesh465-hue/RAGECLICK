@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { MousePointerClick, CornerUpLeft, WifiOff, KeyRound, Type, ScanEye } from 'lucide-react';
 import BlurText from './BlurText.jsx';
@@ -21,6 +21,25 @@ const ORBIT_BADGES = [
  */
 export default function OrbitalCore({ onOpenAudit, onJumpShowcase }) {
   const sectionRef = useRef(null);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    const vid = videoRef.current;
+    if (!el || !vid || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -102,8 +121,9 @@ export default function OrbitalCore({ onOpenAudit, onJumpShowcase }) {
           style={{ y: orbY, scale: orbScale }}
           className="relative z-10 -mt-4 flex h-[52vh] w-full items-center justify-center"
         >
-          <div className="relative flex h-full w-full max-w-[1000px] items-center justify-center">
+          <div className="relative flex h-full w-full max-w-[1000px] items-center justify-center overflow-hidden">
             <video
+              ref={videoRef}
               src="/videos/hero-orb.mp4"
               autoPlay
               loop
@@ -111,11 +131,12 @@ export default function OrbitalCore({ onOpenAudit, onJumpShowcase }) {
               playsInline
               preload="auto"
               className="h-full w-full object-contain mix-blend-screen"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
               style={{
-                maskImage:
-                  'radial-gradient(ellipse 68% 72% at 50% 50%, black 52%, transparent 96%)',
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 68% 72% at 50% 50%, black 52%, transparent 96%)'
+                background:
+                  'radial-gradient(ellipse 68% 72% at 50% 50%, rgba(0,0,0,0) 50%, #000000 94%)'
               }}
             />
           </div>
@@ -130,7 +151,7 @@ export default function OrbitalCore({ onOpenAudit, onJumpShowcase }) {
               >
                 <motion.div
                   style={{ opacity: badgeOpacity }}
-                  className="flex items-center gap-2.5 whitespace-nowrap rounded-full border border-white/18 bg-[#0b0b12]/88 px-4 py-2 text-[13px] font-medium text-zinc-100 backdrop-blur-md"
+                  className="flex items-center gap-2.5 whitespace-nowrap rounded-full border border-white/18 bg-[#0b0b12]/94 px-4 py-2 text-[13px] font-medium text-zinc-100"
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-violet-300">
                     <Icon className="h-3.5 w-3.5" />

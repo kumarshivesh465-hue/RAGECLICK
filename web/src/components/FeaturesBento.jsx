@@ -71,7 +71,7 @@ function AnimatedCardOverlay({ id }) {
           <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-white shadow-[0_0_16px_#c4b5fd]" />
           <span className="absolute bottom-2 right-6 h-1.5 w-1.5 rounded-full bg-violet-300 shadow-[0_0_12px_#a855f7]" />
         </motion.div>
-        <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 font-mono text-[10px] text-zinc-200 backdrop-blur-md">
+        <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/85 px-2.5 py-1 font-mono text-[10px] text-zinc-200">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
           REC · 60FPS
         </div>

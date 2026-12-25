@@ -81,10 +81,9 @@ export default function App() {
     <ReactLenis
       root
       options={{
-        lerp: 0.085,
-        duration: 1.15,
+        lerp: 0.14,
         smoothWheel: true,
-        touchMultiplier: 1.4
+        syncTouch: false
       }}
     >
       {content}

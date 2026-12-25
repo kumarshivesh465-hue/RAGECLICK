@@ -38,7 +38,7 @@ export default function Navbar({ onOpenAudit, onOpenMcp }) {
   ];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-black/75 backdrop-blur-2xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-black/92">
       <div className="section-shell flex h-[74px] items-center justify-between">
         <a href="#top" className="group flex items-center gap-3">
           <div className="transition-transform duration-300 group-hover:rotate-12">

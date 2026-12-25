@@ -347,10 +347,13 @@ export default function ReplayShowcase({ report, onOpenAudit }) {
           {/* Center-Left: Glowing Pedestal Replay Player */}
           <div className="lg:col-span-6">
             <div className="relative rounded-3xl border border-white/10 bg-[#0b0b10] p-4 shadow-[0_40px_120px_-20px_rgba(124,58,237,0.35)]">
-              {/* Violet under-glow pedestal */}
+              {/* Zero-cost violet under-glow pedestal */}
               <div
-                className="pointer-events-none absolute -bottom-12 left-1/2 h-24 w-3/4 -translate-x-1/2 rounded-full blur-3xl"
-                style={{ background: 'rgba(139, 92, 246, 0.35)' }}
+                className="pointer-events-none absolute -bottom-16 left-1/2 h-32 w-4/5 -translate-x-1/2"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(139,92,246,0.34) 0%, rgba(0,0,0,0) 72%)'
+                }}
               />
 
               <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black">

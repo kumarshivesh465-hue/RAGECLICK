@@ -52,40 +52,47 @@ export default function ArchitectureStack() {
     offset: ['start start', 'end end']
   });
 
-  // Update target video timestamp + active layer card from scroll position
+  // Event-driven video scrub (no idle background rAF loop when scrolled away)
   useEffect(() => {
     const unsub = scrollYProgress.on('change', (v) => {
-      const vid = videoRef.current;
-      if (vid && Number.isFinite(vid.duration) && vid.duration > 0) {
-        targetTimeRef.current = Math.min(Math.max(v, 0), 0.995) * vid.duration;
-      }
       const idx = Math.min(LAYERS.length - 1, Math.floor(v * LAYERS.length));
-      setActiveIdx(idx);
+      setActiveIdx((prev) => (prev === idx ? prev : idx));
+
+      const vid = videoRef.current;
+      if (!vid || !Number.isFinite(vid.duration) || vid.duration <= 0) return;
+      const nextTime = Math.min(Math.max(v, 0), 0.995) * vid.duration;
+      targetTimeRef.current = nextTime;
+      if (!vid.seeking && Math.abs(vid.currentTime - nextTime) > 0.04) {
+        currentTimeRef.current = nextTime;
+        vid.currentTime = nextTime;
+      }
     });
-    return () => unsub();
+    // Catch up cleanly when a seek finishes after a fast scroll
+  const handleSeeked = () => {
+    const vid = videoRef.current;
+    if (!vid || !Number.isFinite(vid.duration) || vid.duration <= 0) return;
+    const target = targetTimeRef.current;
+    if (Math.abs(vid.currentTime - target) > 0.04) {
+      currentTimeRef.current = target;
+      vid.currentTime = target;
+    }
+  };
+
+  return () => unsub();
   }, [scrollYProgress]);
 
-  // Smooth rAF damping loop so scrubbing glides like butter instead of stuttering
-  useEffect(() => {
-    let rafId;
-    const tick = () => {
-      const vid = videoRef.current;
-      if (vid && Number.isFinite(vid.duration) && vid.duration > 0) {
-        const diff = targetTimeRef.current - currentTimeRef.current;
-        if (Math.abs(diff) > 0.015) {
-          currentTimeRef.current += diff * 0.16;
-          if (!vid.seeking) {
-            vid.currentTime = currentTimeRef.current;
-          }
-        }
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
   const activeLayer = LAYERS[activeIdx];
+
+  // Catch up cleanly when a seek finishes after a fast scroll
+  const handleSeeked = () => {
+    const vid = videoRef.current;
+    if (!vid || !Number.isFinite(vid.duration) || vid.duration <= 0) return;
+    const target = targetTimeRef.current;
+    if (Math.abs(vid.currentTime - target) > 0.04) {
+      currentTimeRef.current = target;
+      vid.currentTime = target;
+    }
+  };
 
   return (
     <section id="architecture" ref={containerRef} className="relative h-[340vh] w-full bg-black">
@@ -109,20 +116,24 @@ export default function ArchitectureStack() {
 
         {/* Center Real 3D CGI Exploding Plates Video (Scroll-Scrubbed) */}
         <div className="relative flex min-h-0 w-full flex-1 items-center justify-center px-4 pb-8">
-          <video
-            ref={videoRef}
-            src="/videos/architecture-stack.mp4"
-            muted
-            playsInline
-            preload="auto"
-            className="h-full max-h-[72vh] w-full max-w-[1220px] object-contain mix-blend-screen"
-            style={{
-              maskImage:
-                'radial-gradient(ellipse 76% 80% at 50% 50%, black 60%, transparent 99%)',
-              WebkitMaskImage:
-                'radial-gradient(ellipse 76% 80% at 50% 50%, black 60%, transparent 99%)'
-            }}
-          />
+          <div className="relative flex h-full max-h-[72vh] w-full max-w-[1220px] items-center justify-center overflow-hidden">
+            <video
+              ref={videoRef}
+              src="/videos/architecture-stack.mp4"
+              muted
+              playsInline
+              preload="auto"
+              onSeeked={handleSeeked}
+              className="h-full w-full object-contain mix-blend-screen"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 76% 80% at 50% 50%, rgba(0,0,0,0) 58%, #000000 96%)'
+              }}
+            />
+          </div>
         </div>
 
         {/* Always-Visible Alternating Explanation Card locked inside sticky h-screen */}
@@ -131,7 +142,7 @@ export default function ArchitectureStack() {
           initial={{ opacity: 0, x: activeLayer.side === 'left' ? -28 : 28 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className={`absolute bottom-12 z-50 hidden w-[360px] rounded-2xl border border-white/18 bg-[#0b0b12]/92 p-7 backdrop-blur-xl lg:block xl:w-[400px] ${
+          className={`absolute bottom-12 z-50 hidden w-[360px] rounded-2xl border border-white/18 bg-[#0b0b12]/96 p-7 lg:block xl:w-[400px] ${
             activeLayer.side === 'left' ? 'left-[4%]' : 'right-[4%]'
           }`}
           style={{ boxShadow: '0 24px 60px rgba(0,0,0,0.9), 0 0 36px rgba(124,58,237,0.2)' }}

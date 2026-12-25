@@ -2,16 +2,16 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 /**
- * React Bits-style BlurText: splits text into words and animates each word
- * from blurred/offset to crisp & sharp while respecting prefers-reduced-motion.
+ * Lightweight word-by-word entrance animation for the hero headline.
+ * Uses pure GPU transform + opacity (no expensive animated blur filters).
  */
 export default function BlurText({
   text,
   className = '',
   wordClassName = '',
   delay = 0,
-  stagger = 0.06,
-  duration = 0.55,
+  stagger = 0.05,
+  duration = 0.45,
   inView = false
 }) {
   const reduced = useReducedMotion();
@@ -27,22 +27,22 @@ export default function BlurText({
               whileInView: inView ? { opacity: 1 } : undefined
             }
           : {
-              initial: { opacity: 0, filter: 'blur(10px)', y: 18 },
-              animate: inView ? undefined : { opacity: 1, filter: 'blur(0px)', y: 0 },
-              whileInView: inView ? { opacity: 1, filter: 'blur(0px)', y: 0 } : undefined
+              initial: { opacity: 0, y: 18 },
+              animate: inView ? undefined : { opacity: 1, y: 0 },
+              whileInView: inView ? { opacity: 1, y: 0 } : undefined
             };
 
         return (
           <motion.span
             key={`${word}-${idx}`}
             {...animProps}
-            viewport={inView ? { once: false, amount: 0.25 } : undefined}
+            viewport={inView ? { once: true, amount: 0.2 } : undefined}
             transition={{
-              duration: reduced ? 0.25 : duration,
+              duration: reduced ? 0.2 : duration,
               delay: delay + idx * stagger,
               ease: [0.22, 1, 0.36, 1]
             }}
-            className={`inline-block will-change-[transform,opacity,filter] ${wordClassName}`}
+            className={`inline-block will-change-[transform,opacity] ${wordClassName}`}
           >
             {word}
             {idx < words.length - 1 ? '\u00A0' : ''}

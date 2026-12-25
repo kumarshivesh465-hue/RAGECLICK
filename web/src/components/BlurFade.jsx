@@ -2,39 +2,35 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
 /**
- * Magic UI-style BlurFade: crisp blur-to-sharp entrance wrapper for headings,
- * pills, and section intros that respects prefers-reduced-motion.
+ * Pure GPU-composited entrance wrapper (transform + opacity only — zero
+ * filter:blur() rasterization cost during scroll).
  */
 export default function BlurFade({
   children,
   className = '',
   delay = 0,
-  duration = 0.55,
-  yOffset = 20,
+  duration = 0.45,
+  yOffset = 22,
   inView = true,
   once = false
 }) {
   const reduced = useReducedMotion();
 
-  const initial = reduced
-    ? { opacity: 0 }
-    : { opacity: 0, y: yOffset, filter: 'blur(8px)' };
-
-  const visible = reduced
-    ? { opacity: 1 }
-    : { opacity: 1, y: 0, filter: 'blur(0px)' };
+  const initial = reduced ? { opacity: 0 } : { opacity: 0, y: yOffset };
+  const visible = reduced ? { opacity: 1 } : { opacity: 1, y: 0 };
 
   return (
     <motion.div
       initial={initial}
       animate={inView ? undefined : visible}
       whileInView={inView ? visible : undefined}
-      viewport={inView ? { once, amount: 0.2 } : undefined}
+      viewport={inView ? { once, amount: 0.15 } : undefined}
       transition={{
         duration: reduced ? 0.2 : duration,
         delay,
         ease: [0.22, 1, 0.36, 1]
       }}
+      style={{ willChange: 'transform, opacity' }}
       className={className}
     >
       {children}
