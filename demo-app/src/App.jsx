@@ -242,7 +242,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#07070A] text-zinc-100">
+    <div className={`min-h-screen bg-[#07070A] text-zinc-100 ${isGood ? 'overflow-x-clip' : ''}`}>
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07070A]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -476,7 +476,7 @@ export default function App() {
               {profileStatus && <p className="mt-3 text-xs text-emerald-400">{profileStatus}</p>}
             </form>
 
-            <div className="min-w-0 rounded-3xl border border-white/10 bg-[#0D0D12] p-8">
+            <div className={`${isGood ? 'min-w-0 ' : ''}rounded-3xl border border-white/10 bg-[#0D0D12] p-8`}>
               <h2 className="text-sm font-semibold text-zinc-400">Live Public Profile Card</h2>
               <div
                 data-testid="profile-preview"

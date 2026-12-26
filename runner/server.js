@@ -8,6 +8,7 @@ import { validateTargetUrl } from './security.js';
 import { runRecon } from './recon.js';
 import { buildAttackPlan } from './planner.js';
 import { executeAttack } from './attacks/index.js';
+import { computeResilienceScore } from './scoring.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RUNS_DIR = path.join(__dirname, 'runs');
@@ -122,6 +123,7 @@ app.post('/api/run', async (req, res) => {
       });
     }
 
+    job.score = computeResilienceScore(job.results);
     job.status = 'completed';
     job.progress = 'Audit complete';
     fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(job, null, 2));

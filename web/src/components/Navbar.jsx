@@ -38,44 +38,44 @@ export default function Navbar({ onOpenAudit, onOpenMcp }) {
   ];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-black/92">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.08] bg-black">
       <div className="section-shell flex h-[74px] items-center justify-between">
-        <a href="#top" className="group flex items-center gap-3">
+        <a href="#top" className="group flex shrink-0 items-center gap-3 whitespace-nowrap">
           <div className="transition-transform duration-300 group-hover:rotate-12">
             <RageLogo size={32} />
           </div>
           <span className="text-lg font-semibold tracking-tight text-white">RAGECLICK</span>
         </a>
 
-        <nav className="hidden items-center gap-9 md:flex">
+        <nav className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-[15px] font-medium text-zinc-300 transition hover:text-white"
+              className="whitespace-nowrap text-[15px] font-medium text-zinc-300 transition hover:text-white"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3.5">
+        <div className="flex shrink-0 items-center gap-3">
           <button
             onClick={onOpenMcp}
-            className="hidden items-center gap-2 rounded-full border border-white/18 bg-white/[0.05] px-4 py-2 text-[14px] font-medium text-zinc-100 transition hover:border-violet-400/60 hover:bg-violet-500/15 sm:inline-flex"
+            className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/18 bg-white/[0.05] px-4 py-2 text-[14px] font-medium text-zinc-100 transition hover:border-violet-400/60 hover:bg-violet-500/15 sm:inline-flex"
           >
-            <Terminal className="h-4 w-4 text-violet-300" />
+            <Terminal className="h-4 w-4 shrink-0 text-violet-300" />
             MCP
           </button>
           <button
             onClick={onOpenAudit}
-            className="rounded-full border border-white/25 bg-white/[0.08] px-5 py-2 text-[14px] font-medium text-white transition hover:bg-white hover:text-black"
+            className="whitespace-nowrap rounded-full border border-white/25 bg-white/[0.08] px-5 py-2 text-[14px] font-medium text-white transition hover:bg-white hover:text-black"
           >
             Run Live Audit
           </button>
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-zinc-200 transition hover:bg-white/10 hover:text-white md:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-zinc-200 transition hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Toggle menu"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -90,7 +90,7 @@ export default function Navbar({ onOpenAudit, onOpenMcp }) {
       />
 
       {menuOpen && (
-        <div className="border-t border-white/10 bg-black/95 px-6 py-5 backdrop-blur-xl md:hidden">
+        <div className="border-t border-white/10 bg-black px-6 py-5 lg:hidden">
           <div className="flex flex-col gap-3.5">
             {navLinks.map((link) => (
               <a

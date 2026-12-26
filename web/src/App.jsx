@@ -17,6 +17,9 @@ import McpModal from './components/McpModal.jsx';
 import { DEFAULT_REPORT } from './data/showcase.js';
 
 export default function App() {
+  const [tierReports, setTierReports] = useState({});
+  const [liveReport, setLiveReport] = useState(null);
+  const [activeTier, setActiveTier] = useState('novacart');
   const [report, setReport] = useState(DEFAULT_REPORT);
   const [auditOpen, setAuditOpen] = useState(false);
   const [mcpOpen, setMcpOpen] = useState(false);
@@ -30,17 +33,52 @@ export default function App() {
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  // Auto-load real Playwright-captured showcase report if present in public/showcase/novacart/
+  // Preload all 3 real Playwright showcase tiers (GOOD / MEDIUM / VERY BAD)
   useEffect(() => {
-    fetch('/showcase/novacart/report.json')
+    const tiers = ['good', 'medium', 'novacart'];
+    Promise.all(
+      tiers.map((key) =>
+        fetch(`/showcase/${key}/report.json`)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => [key, data?.results?.length ? data : null])
+          .catch(() => [key, null])
+      )
+    ).then((entries) => {
+      const map = {};
+      for (const [k, v] of entries) {
+        if (v) map[k] = v;
+      }
+      setTierReports(map);
+      if (map.novacart) setReport(map.novacart);
+    });
+  }, []);
+
+  const handleSelectTier = (tier) => {
+    setActiveTier(tier);
+    if (tier === 'live' && liveReport) {
+      setReport(liveReport);
+      return;
+    }
+    if (tierReports[tier]) {
+      setReport(tierReports[tier]);
+      return;
+    }
+    fetch(`/showcase/${tier}/report.json`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data?.results?.length) setReport(data);
+        if (data?.results?.length) {
+          setTierReports((prev) => ({ ...prev, [tier]: data }));
+          setReport(data);
+        }
       })
-      .catch(() => {
-        // Fallback to built-in interactive showcase report
-      });
-  }, []);
+      .catch(() => {});
+  };
+
+  const handleReportReady = (r) => {
+    setLiveReport(r);
+    setActiveTier('live');
+    setReport(r);
+  };
 
   const jumpShowcase = () => {
     document.getElementById('showcase')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -59,7 +97,14 @@ export default function App() {
           onOpenAudit={() => setAuditOpen(true)}
           onOpenMcp={() => setMcpOpen(true)}
         />
-        <ReplayShowcase report={report} onOpenAudit={() => setAuditOpen(true)} />
+        <ReplayShowcase
+          report={report}
+          activeTier={activeTier}
+          onSelectTier={handleSelectTier}
+          hasLiveReport={Boolean(liveReport)}
+          tierReports={tierReports}
+          onOpenAudit={() => setAuditOpen(true)}
+        />
         <CurvedTimeline />
         <StatsBento />
         <PostCarousel onSelectCase={() => jumpShowcase()} />
@@ -69,7 +114,7 @@ export default function App() {
       <AuditModal
         open={auditOpen}
         onClose={() => setAuditOpen(false)}
-        onReportReady={(r) => setReport(r)}
+        onReportReady={handleReportReady}
       />
       <McpModal open={mcpOpen} onClose={() => setMcpOpen(false)} />
     </div>

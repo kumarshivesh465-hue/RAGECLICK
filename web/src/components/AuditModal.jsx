@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { computeResilienceScore, gradeTone } from '../utils/scoring.js';
 import {
   X,
   Play,
@@ -9,7 +10,8 @@ import {
   RotateCcw,
   CheckCircle2,
   Zap,
-  XCircle
+  XCircle,
+  Clock
 } from 'lucide-react';
 
 const ALL_ATTACKS = [
@@ -66,6 +68,7 @@ export default function AuditModal({ open, onClose, onReportReady }) {
   const [selected, setSelected] = useState(ALL_ATTACKS.map((a) => a.id));
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('');
+  const [liveResults, setLiveResults] = useState([]);
   const [error, setError] = useState('');
 
   const [orders, setOrders] = useState(0);
@@ -90,6 +93,7 @@ export default function AuditModal({ open, onClose, onReportReady }) {
   const handleRun = async (e) => {
     e.preventDefault();
     setError('');
+    setLiveResults([]);
     setLoading(true);
     setStatus(`Contacting Playwright runner at ${RUNNER_URL}…`);
     try {
@@ -102,13 +106,15 @@ export default function AuditModal({ open, onClose, onReportReady }) {
       if (!data.ok) throw new Error(data.error || 'Runner rejected request');
 
       setStatus('Chromium launched — running Recon Pass…');
-      for (let i = 0; i < 95; i++) {
+      for (let i = 0; i < 120; i++) {
         await new Promise((r) => setTimeout(r, 1500));
         const poll = await fetch(`${RUNNER_URL}/api/jobs/${data.jobId}`).then((r) => r.json());
         if (poll.job?.progress) setStatus(poll.job.progress);
+        if (Array.isArray(poll.job?.results)) setLiveResults(poll.job.results);
         if (poll.job?.status === 'completed') {
           const normalized = {
             ...poll.job,
+            score: poll.job.score || computeResilienceScore(poll.job.results),
             results: poll.job.results.map((r) => ({
               ...r,
               videoUrl: r.videoUrl ? `${RUNNER_URL}${r.videoUrl}` : null
@@ -127,7 +133,7 @@ export default function AuditModal({ open, onClose, onReportReady }) {
       throw new Error('Timed out waiting for Playwright runner.');
     } catch (err) {
       setError(
-        `Live Playwright runner is offline at ${RUNNER_URL}. Start it locally with Docker/Node for live Chromium runs, or explore the pre-recorded real Playwright replays and Inline Buggy Sandbox right here.`
+        `Live Playwright runner is offline at ${RUNNER_URL}. Start it locally with Docker/Node for live Chromium runs, or explore the pre-recorded 3-tier Playwright replays (VaultPay / SwiftBill / NovaCart) and Inline Buggy Sandbox right here.`
       );
       setLoading(false);
     }
@@ -287,12 +293,85 @@ export default function AuditModal({ open, onClose, onReportReady }) {
               I confirm I own this app or it is an authorized demo target.
             </label>
 
-            {status && (
-              <div className="flex items-center gap-2.5 rounded-2xl border border-violet-500/35 bg-violet-500/12 px-5 py-3.5 font-mono text-sm text-violet-200">
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                {status}
-              </div>
-            )}
+            {status && (() => {
+              const liveSummary = computeResilienceScore(liveResults);
+              const tone = gradeTone(liveSummary.grade);
+              const pct = selected.length > 0 ? Math.min(Math.round((liveResults.length / selected.length) * 100), 100) : 0;
+              return (
+                <div className="space-y-3 rounded-2xl border border-violet-500/35 bg-violet-500/[0.08] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 font-mono text-xs text-violet-200 sm:text-sm">
+                      {loading && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
+                      <span>{status}</span>
+                    </div>
+                    {liveResults.length > 0 && (
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 font-mono text-xs font-bold ${tone.badge}`}>
+                        Grade {liveSummary.grade} · {liveSummary.score}/100
+                      </span>
+                    )}
+                  </div>
+
+                  {loading && (
+                    <div className="space-y-1">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all duration-300"
+                          style={{ width: `${Math.max(pct, liveResults.length === 0 ? 6 : pct)}%` }}
+                        />
+                      </div>
+                      <div className="flex justify-between font-mono text-[10px] text-zinc-400">
+                        <span>{liveResults.length} / {selected.length} attacks completed</span>
+                        <span>{pct}%</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {(loading || liveResults.length > 0) && (
+                    <div className="grid max-h-44 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                      {selected.map((id, idx) => {
+                        const meta = ALL_ATTACKS.find((a) => a.id === id);
+                        const res = liveResults.find((r) => r.id === id);
+                        const isNext = !res && loading && idx === liveResults.length;
+                        return (
+                          <div
+                            key={id}
+                            className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 font-mono text-[11px] ${
+                              res?.status === 'fail'
+                                ? 'border-red-500/35 bg-red-500/10 text-red-200'
+                                : res?.status === 'warn'
+                                ? 'border-amber-500/35 bg-amber-500/10 text-amber-200'
+                                : res?.status === 'pass'
+                                ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
+                                : isNext
+                                ? 'border-violet-400/50 bg-violet-500/15 text-white'
+                                : 'border-white/10 bg-black/30 text-zinc-500'
+                            }`}
+                          >
+                            <span className="flex items-center gap-1.5 truncate">
+                              {res?.status === 'pass' ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                              ) : res?.status === 'warn' ? (
+                                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                              ) : res?.status === 'fail' ? (
+                                <XCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />
+                              ) : isNext ? (
+                                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-violet-300" />
+                              ) : (
+                                <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
+                              )}
+                              <span className="truncate">{meta?.label || id}</span>
+                            </span>
+                            <span className="shrink-0 text-[10px] uppercase opacity-80">
+                              {res ? res.status : isNext ? 'running' : 'queued'}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {error && (
               <div className="space-y-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-sm text-amber-100">
